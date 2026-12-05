@@ -16,7 +16,8 @@ const CLAVE = 'firma-enlace';
 
 // El enlace se lee al arrancar y se quita de la barra de direcciones (se guarda solo en esta pestaña)
 const enlaceInicial = (() => {
-  const t = new URLSearchParams(window.location.hash.slice(1)).get('t');
+  // Solo en /firmar: otras páginas públicas (como /cuestionario) también usan #t=
+  const t = window.location.pathname.replace(/\/$/, '') !== '/firmar' ? null : new URLSearchParams(window.location.hash.slice(1)).get('t');
   if (t) {
     try { sessionStorage.setItem(CLAVE, t); } catch { /* sin almacenamiento */ }
     history.replaceState(null, '', window.location.pathname);

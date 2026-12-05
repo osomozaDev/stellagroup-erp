@@ -16,6 +16,7 @@ const CLAVE = 'cuestionario-enlace';
 
 // El enlace va en el «#» (no llega a ningún servidor); se guarda en el dispositivo para poder volver
 const enlace = (() => {
+  if (window.location.pathname.replace(/\/$/, '') !== '/cuestionario') return null; // #t= también lo usa /firmar
   // Solo el código: si al copiar el enlace se pegan asteriscos, puntos o paréntesis, se ignoran
   const t = (new URLSearchParams(window.location.hash.slice(1)).get('t') ?? '').match(/[A-Za-z0-9_-]{20,}/)?.[0];
   if (t) {
