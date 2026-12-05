@@ -41,3 +41,18 @@ input::-webkit-date-and-time-value { text-align: left; }
   html, body, #root, main, .h-full, .overflow-y-auto, .overflow-hidden { height: auto !important; overflow: visible !important; }
   @page { margin: 14mm; }
 }
+
+/* Cuestionario de clientes: cada pregunta entra deslizándose y las opciones «rebotan» al tocarlas */
+@keyframes cq-entrar { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes cq-volver { from { opacity: 0; transform: translateY(-18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes cq-pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes cq-animo { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.9); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 80% { opacity: 1; transform: translate(-50%, -6px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -16px) scale(.98); } }
+@keyframes cq-medalla { 0% { transform: scale(.3) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.15) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+@keyframes cq-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.cq-entrar { animation: cq-entrar .45s cubic-bezier(.2, .8, .2, 1) both; }
+.cq-volver { animation: cq-volver .45s cubic-bezier(.2, .8, .2, 1) both; }
+.cq-pop { animation: cq-pop .35s ease-out; }
+.cq-animo { animation: cq-animo 1.3s ease-out both; }
+.cq-medalla { animation: cq-medalla .7s cubic-bezier(.2, .9, .3, 1.3) both; }
+.cq-flotar { animation: cq-flotar 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .cq-entrar, .cq-volver, .cq-pop, .cq-animo, .cq-medalla, .cq-flotar { animation: none; } }

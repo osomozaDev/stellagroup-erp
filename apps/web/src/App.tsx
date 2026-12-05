@@ -30,12 +30,14 @@ import Agenda from './paginas/Agenda';
 import Catalogo from './paginas/Catalogo';
 import Firmar from './paginas/Firmar';
 import PortalClientes from './paginas/PortalClientes';
+import Cuestionario from './paginas/Cuestionario';
 
-/** /portal es el portal de clientes y /firmar la firma de documentos, con su propio acceso; todo lo demás, la app de la oficina */
+/** /portal es el portal de clientes, /firmar la firma de documentos y /cuestionario los cuestionarios, con su propio acceso; todo lo demás, la app de la oficina */
 export default function App() {
   const ruta = window.location.pathname.replace(/\/$/, '');
   if (ruta === '/portal') return <PortalClientes />;
   if (ruta === '/firmar') return <Firmar />;
+  if (ruta === '/cuestionario') return <Cuestionario />;
   return <AppOficina />;
 }
 

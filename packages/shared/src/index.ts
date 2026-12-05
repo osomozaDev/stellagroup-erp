@@ -1076,6 +1076,7 @@ const PERMISO_DE_PREFIJO: Record<string, Permiso | 'usuarios'> = {
   nominas: 'nominas',
   cobros: 'cobros',
   gastos: 'gastos',
+  cuestionarios: 'clientes',
   telegram: 'cobros',
   gestoria: 'gestoria',
   empresa: 'empresa',
@@ -1225,3 +1226,97 @@ export function importesReparto(importe: number, reparto: { cliente_id: string; 
     return { ...r, importe: centimos / 100 };
   });
 }
+
+// ─── Cuestionarios para clientes ─────────────────────────────────────────────
+// Un formulario web pregunta a pregunta que el cliente rellena con un enlace personal.
+// Cada pregunta puede ofrecer opciones para tocar y, además, un texto libre.
+
+export type BloqueCuestionario = { id: string; titulo: string; emoji: string; descripcion: string };
+export type PreguntaCuestionario = {
+  id: string;
+  bloque: string;
+  texto: string;
+  /** Opciones para tocar; si no hay, la respuesta es solo texto */
+  opciones?: string[];
+  /** Se pueden marcar varias opciones */
+  multiple?: boolean;
+  /** Pista del cuadro de texto */
+  pista?: string;
+};
+export type ContenidoCuestionario = { intro: string; bloques: BloqueCuestionario[]; preguntas: PreguntaCuestionario[] };
+export type RespuestaCuestionario = { opciones?: string[]; texto?: string };
+
+export const PLANTILLAS_CUESTIONARIO: Record<string, { nombre: string; titulo: string; contenido: ContenidoCuestionario }> = {
+  'diagnostico-clinica': {
+    nombre: 'Diagnóstico de clínica',
+    titulo: 'Diseñemos juntas vuestra clínica',
+    contenido: {
+      intro:
+        'Antes de hablar de la web, queremos entender qué empresa queréis construir. Son unas preguntas cortas, una a una: tocad la opción que más encaje o escribid con vuestras palabras. Todo se guarda solo, así que podéis parar y seguir cuando queráis.',
+      bloques: [
+        { id: 'vision', titulo: 'Visión empresarial', emoji: '🔭', descripcion: 'Hacia dónde queréis llevar la clínica' },
+        { id: 'inversion', titulo: 'Inversión y rentabilidad', emoji: '💶', descripcion: 'Los números que sostienen el proyecto' },
+        { id: 'marca', titulo: 'Marca y posicionamiento', emoji: '✨', descripcion: 'Por qué os van a elegir a vosotras' },
+        { id: 'captacion', titulo: 'Captación y crecimiento', emoji: '🚀', descripcion: 'Cómo van a llegar los pacientes' },
+        { id: 'gestion', titulo: 'Gestión y operaciones', emoji: '⚙️', descripcion: 'Cómo va a funcionar el día a día' },
+      ],
+      preguntas: [
+        { id: 'v1', bloque: 'vision', texto: '¿Cómo os imagináis la clínica dentro de tres años?', pista: 'Cerrad los ojos y describidla: equipo, ambiente, pacientes…' },
+        { id: 'v2', bloque: 'vision', texto: '¿Queréis tener una clínica que os permita vivir bien o construir una empresa con capacidad de expansión?', opciones: ['Una clínica que nos permita vivir bien', 'Una empresa con capacidad de expansión', 'Aún no lo tenemos claro'] },
+        { id: 'v3', bloque: 'vision', texto: '¿Cuántos profesionales os gustaría tener al finalizar el primer año?', opciones: ['Solo nosotras', '2 o 3', 'De 4 a 6', 'Más de 6'] },
+        { id: 'v4', bloque: 'vision', texto: '¿Queréis seguir pasando consulta o evolucionar hacia un rol de dirección?', opciones: ['Seguir pasando consulta', 'Combinar consulta y dirección', 'Evolucionar hacia la dirección'] },
+        { id: 'v5', bloque: 'vision', texto: '¿Os planteáis abrir más centros en el futuro?', opciones: ['Sí, a corto plazo', 'Sí, más adelante', 'No por ahora', 'No lo sabemos todavía'] },
+        { id: 'v6', bloque: 'vision', texto: '¿Qué papel tendrá cada una de vosotras dentro de la empresa?', pista: 'Quién lleva qué: clínica, equipo, números, comunicación…' },
+
+        { id: 'i1', bloque: 'inversion', texto: '¿Qué capital habéis reservado para poner en marcha el negocio?', opciones: ['Menos de 10.000 €', 'De 10.000 a 30.000 €', 'De 30.000 a 60.000 €', 'Más de 60.000 €', 'Prefiero no decirlo'] },
+        { id: 'i2', bloque: 'inversion', texto: '¿Habéis calculado cuánto os costará mantener la clínica cada mes?', opciones: ['Sí, lo tenemos calculado', 'Tenemos una idea aproximada', 'Todavía no'], pista: 'Si lo sabéis, poned la cifra aproximada' },
+        { id: 'i3', bloque: 'inversion', texto: '¿Cuánto necesitáis facturar para que el negocio sea rentable?', pista: 'Una cifra al mes, aunque sea aproximada' },
+        { id: 'i4', bloque: 'inversion', texto: '¿Cuántos meses podéis asumir pérdidas durante el lanzamiento?', opciones: ['Ninguno', 'De 1 a 3 meses', 'De 3 a 6 meses', 'De 6 a 12 meses', 'Más de un año'] },
+        { id: 'i5', bloque: 'inversion', texto: '¿Qué remuneración esperáis obtener como propietarias?', pista: 'Al mes, cada una, el primer año y más adelante' },
+        { id: 'i6', bloque: 'inversion', texto: '¿Habéis definido cómo vais a remunerar a los psicólogos que se incorporen?', opciones: ['Porcentaje por sesión', 'Sueldo fijo', 'Fijo más variable', 'Aún no lo hemos definido'] },
+        { id: 'i7', bloque: 'inversion', texto: '¿Tenéis previsto reinvertir los beneficios durante el primer año?', opciones: ['Sí, todo', 'Una parte', 'No', 'Depende de cómo vaya'] },
+
+        { id: 'm1', bloque: 'marca', texto: '¿Por qué debería elegir un paciente vuestra clínica frente a otras?', pista: 'Lo que os hace distintas, aunque os parezca obvio' },
+        { id: 'm2', bloque: 'marca', texto: '¿Queréis posicionaros como una clínica generalista o especializada?', opciones: ['Generalista', 'Especializada', 'Generalista con alguna especialidad estrella'], pista: 'Si es especializada, ¿en qué?' },
+        { id: 'm3', bloque: 'marca', texto: '¿Queréis competir por precio, especialización, prestigio o experiencia?', opciones: ['Precio', 'Especialización', 'Prestigio', 'Experiencia del paciente'], multiple: true },
+        { id: 'm4', bloque: 'marca', texto: '¿Qué perfil de paciente queréis atraer?', pista: 'Edad, situación, motivo de consulta…' },
+        { id: 'm5', bloque: 'marca', texto: '¿Queréis que la clínica dependa de la reputación de Paola o que tenga una identidad independiente?', opciones: ['Ligada a la reputación de Paola', 'Con identidad propia', 'Un equilibrio entre las dos'] },
+        { id: 'm6', bloque: 'marca', texto: '¿Qué clínicas consideráis referentes?', pista: 'Nombres o webs, y qué os gusta de ellas' },
+
+        { id: 'c1', bloque: 'captacion', texto: '¿De dónde proceden actualmente vuestros pacientes?', opciones: ['Boca a boca', 'Redes sociales', 'Google', 'Doctoralia u otros directorios', 'Derivaciones de otros profesionales', 'Mutuas o empresas'], multiple: true },
+        { id: 'c2', bloque: 'captacion', texto: '¿Cuántos pacientes nuevos recibís cada mes?', opciones: ['Menos de 5', 'De 5 a 10', 'De 10 a 20', 'Más de 20'] },
+        { id: 'c3', bloque: 'captacion', texto: '¿Cuántos pacientes adicionales podéis atender?', opciones: ['Ninguno, vamos llenas', 'Hasta 5 más', 'De 5 a 15 más', 'Más de 15'] },
+        { id: 'c4', bloque: 'captacion', texto: '¿Cuánto estaríais dispuestas a invertir para conseguir un nuevo paciente?', opciones: ['Menos de 20 €', 'De 20 a 50 €', 'De 50 a 100 €', 'Más de 100 €', 'No lo sabemos'] },
+        { id: 'c5', bloque: 'captacion', texto: '¿Quién atenderá las solicitudes mientras estáis pasando consulta?', opciones: ['Nosotras, entre sesiones', 'Una recepcionista', 'Un servicio externo', 'Querríamos automatizarlo', 'No lo hemos pensado'] },
+        { id: 'c6', bloque: 'captacion', texto: '¿Cómo vais a conseguir pacientes para los nuevos psicólogos?' },
+        { id: 'c7', bloque: 'captacion', texto: '¿Qué estrategia tenéis para establecer acuerdos con empresas, universidades y otros profesionales sanitarios?' },
+
+        { id: 'g1', bloque: 'gestion', texto: '¿Quién se encargará de la administración?', opciones: ['Nosotras', 'Una persona contratada', 'Una gestoría externa', 'Aún sin decidir'] },
+        { id: 'g2', bloque: 'gestion', texto: '¿Quién controlará la rentabilidad de cada profesional?', opciones: ['Nosotras', 'La persona de administración', 'Un programa de gestión', 'Nadie todavía'] },
+        { id: 'g3', bloque: 'gestion', texto: '¿Cómo gestionaréis las cancelaciones, los pagos y la ocupación de agendas?' },
+        { id: 'g4', bloque: 'gestion', texto: '¿Cómo seleccionaréis y formaréis a los nuevos psicólogos?' },
+        { id: 'g5', bloque: 'gestion', texto: '¿Cómo garantizaréis una experiencia homogénea entre profesionales, respetando su criterio clínico?' },
+        { id: 'g6', bloque: 'gestion', texto: '¿Qué decisiones queréis seguir tomando personalmente y cuáles preferís delegar?' },
+      ],
+    },
+  },
+};
+
+export const nuevoCuestionarioSchema = z.object({
+  cliente_id: z.string().uuid('Elige el cliente'),
+  plantilla: z.string().refine((p) => p in PLANTILLAS_CUESTIONARIO, 'Esa plantilla no existe'),
+});
+export type NuevoCuestionarioInput = z.infer<typeof nuevoCuestionarioSchema>;
+
+const respuestaCuestionarioSchema = z.object({
+  opciones: z.array(z.string().max(200)).max(20).optional(),
+  texto: z.string().max(5000).optional(),
+});
+export const responderCuestionarioSchema = z.object({
+  respuestas: z.record(z.string().max(40), respuestaCuestionarioSchema).refine((r) => Object.keys(r).length <= 200, 'Demasiadas respuestas'),
+  terminar: z.boolean().optional(),
+});
+export type ResponderCuestionarioInput = z.infer<typeof responderCuestionarioSchema>;
+
+/** Si una respuesta tiene algo: alguna opción marcada o texto escrito */
+export const respondida = (r?: RespuestaCuestionario | null) => !!r && ((r.opciones?.length ?? 0) > 0 || !!r.texto?.trim());

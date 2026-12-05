@@ -38,6 +38,7 @@ import { DemosService } from './modulos/demos.service';
 import { PortalClientesController } from './modulos/portal-clientes.controller';
 import { EnvioFacturaService } from './modulos/envio-factura.service';
 import { FacturarTelegramService } from './modulos/facturar-telegram.service';
+import { CuestionarioPublicoController, CuestionariosController } from './modulos/cuestionarios.controller';
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env', '../../.env'] }), SupabaseModule, ScheduleModule.forRoot()],
@@ -65,6 +66,8 @@ import { FacturarTelegramService } from './modulos/facturar-telegram.service';
     ContratosController,
     PlantillasContratoController,
     FirmarController,
+    CuestionariosController,
+    CuestionarioPublicoController,
     ServiciosController,
     AvisosCorreoController,
     TelegramController,

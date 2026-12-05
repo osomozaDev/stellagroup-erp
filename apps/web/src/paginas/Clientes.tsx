@@ -12,6 +12,7 @@ import {
 import { estadoFactura } from './Facturas';
 import { FormularioProyecto, estadoProyecto } from './Proyectos';
 import { GastosDelCliente } from './Gastos';
+import { CuestionariosDelCliente } from './CuestionariosCliente';
 import { usePuede } from '../lib/permisos';
 
 export default function Clientes() {
@@ -245,6 +246,8 @@ function DetalleCliente({ id }: { id: string }) {
             </ul>
           </Tarjeta>
         )}
+
+        <CuestionariosDelCliente id={c.id} />
 
         {puede('gastos') && <GastosDelCliente id={c.id} />}
 
