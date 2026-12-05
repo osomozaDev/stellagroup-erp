@@ -16,7 +16,8 @@ const CLAVE = 'cuestionario-enlace';
 
 // El enlace va en el «#» (no llega a ningún servidor); se guarda en el dispositivo para poder volver
 const enlace = (() => {
-  const t = new URLSearchParams(window.location.hash.slice(1)).get('t');
+  // Solo el código: si al copiar el enlace se pegan asteriscos, puntos o paréntesis, se ignoran
+  const t = (new URLSearchParams(window.location.hash.slice(1)).get('t') ?? '').match(/[A-Za-z0-9_-]{20,}/)?.[0];
   if (t) {
     try { localStorage.setItem(CLAVE, t); } catch { /* sin almacenamiento */ }
     history.replaceState(null, '', window.location.pathname);
