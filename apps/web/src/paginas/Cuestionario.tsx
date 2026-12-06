@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CornerDownLeft, Loader2, PartyPopper, Plus, SkipForward } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CornerDownLeft, ListChecks, Loader2, PartyPopper, Plus, SkipForward } from 'lucide-react';
 import type { ContenidoCuestionario, PreguntaCuestionario, RespuestaCuestionario } from '@stella/shared';
 import { respondida } from '@stella/shared';
 import { cx } from '../components/ui';
@@ -359,7 +359,11 @@ function Pregunta({
         {bloque.emoji} {bloque.titulo} <span className="text-slate-400 font-medium">· {numeroEnBloque} de {totalBloque}</span>
       </p>
       <h2 className="mt-3 font-display text-2xl md:text-3xl font-semibold leading-snug tracking-tight text-tinta">{p.texto}</h2>
-      {p.multiple && <p className="mt-2 text-sm text-slate-500">Podéis marcar varias.</p>}
+      {p.multiple && (
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-100 px-3.5 py-1.5 text-sm font-semibold text-amber-900">
+          <ListChecks className="size-4" /> Podéis marcar varias. Cuando acabéis, pulsad «Siguiente»
+        </p>
+      )}
 
       {conOpciones && (
         <div className="mt-6 grid gap-2.5">
@@ -409,6 +413,9 @@ function Pregunta({
           <ArrowLeft className="size-4" /> Atrás
         </button>
         <div className="flex-1" />
+        {p.multiple && elegidas.length > 0 && (
+          <span className="text-sm font-medium text-marca-700">{elegidas.length} {elegidas.length === 1 ? 'marcada' : 'marcadas'}</span>
+        )}
         {!tiene && (
           <button onClick={() => siguiente(false)} disabled={guardando} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 hover:bg-white hover:text-slate-800">
             Saltar <SkipForward className="size-4" />
@@ -417,7 +424,11 @@ function Pregunta({
         <button
           onClick={() => siguiente(tiene)}
           disabled={guardando || !tiene}
-          className="inline-flex items-center gap-2 rounded-xl bg-marca-600 px-5 py-3 font-semibold text-white shadow-lg shadow-marca-600/25 transition hover:bg-marca-700 active:scale-95 disabled:bg-slate-300 disabled:shadow-none"
+          className={cx(
+            'inline-flex items-center gap-2 rounded-xl bg-marca-600 px-5 py-3 font-semibold text-white shadow-lg shadow-marca-600/25 transition hover:bg-marca-700 active:scale-95 disabled:bg-slate-300 disabled:shadow-none',
+            // Con varias opciones no pasa sola: el botón llama la atención para que no se queden esperando
+            p.multiple && tiene && !guardando && 'cq-latir ring-4 ring-marca-200',
+          )}
         >
           {guardando ? <Loader2 className="size-4 animate-spin" /> : null} Siguiente <ArrowRight className="size-4" />
         </button>
